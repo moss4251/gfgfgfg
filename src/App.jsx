@@ -17,7 +17,6 @@ const PAGES = [
 export default function App() {
   const [currentPage, setCurrentPage] = useState(0);
   const [soundOn, setSoundOn] = useState(true);
-  const isTransitioningRef = useRef(false);
 
   const switchPage = (targetIndex) => {
     if (targetIndex === currentPage) return;
@@ -45,18 +44,18 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-b from-amber-50/70 via-orange-50/40 to-amber-100/50 flex flex-col justify-between p-3 sm:p-5 text-slate-800 antialiased selection:bg-amber-200">
-      {/* Top Bar with ONLY buttons and interactive controls */}
-      <header className="w-full max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-4 pb-2">
-        {/* Navigation Mode Buttons */}
-        <nav className="flex items-center gap-1.5 sm:gap-2 p-1.5 bg-white/80 backdrop-blur-md rounded-2xl shadow-xs border border-amber-100 overflow-x-auto">
+    <div className="min-h-screen min-h-[100dvh] w-full bg-gradient-to-b from-amber-50/70 via-orange-50/40 to-amber-100/50 flex flex-col justify-between p-2 sm:p-5 text-slate-800 antialiased selection:bg-amber-200">
+      {/* Top Bar with ONLY buttons and interactive controls - Mobile Optimized */}
+      <header className="w-full max-w-6xl mx-auto flex items-center justify-between gap-1.5 sm:gap-4 pb-1.5 sm:pb-2">
+        {/* Navigation Mode Buttons with horizontal scroll support on narrow phones */}
+        <nav className="flex items-center gap-1 sm:gap-2 p-1 sm:p-1.5 bg-white/85 backdrop-blur-md rounded-xl sm:rounded-2xl shadow-xs border border-amber-100 overflow-x-auto no-scrollbar max-w-[calc(100vw-90px)] sm:max-w-none">
           {PAGES.map((page) => {
             const isActive = currentPage === page.id;
             return (
               <button
                 key={page.id}
                 onClick={() => switchPage(page.id)}
-                className={`relative px-3.5 sm:px-5 py-2 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-colors duration-300 z-10 ${
+                className={`relative px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-colors duration-300 z-10 shrink-0 min-h-[36px] sm:min-h-[40px] flex items-center justify-center ${
                   isActive
                     ? 'text-white'
                     : 'text-amber-900 hover:text-amber-700 hover:bg-amber-50/60'
@@ -70,7 +69,7 @@ export default function App() {
                       duration: 2,
                       ease: [0.42, 0, 0.58, 1], // 慢快慢
                     }}
-                    className="absolute inset-0 bg-gradient-to-r from-amber-500 to-amber-600 rounded-xl shadow-sm -z-10"
+                    className="absolute inset-0 bg-gradient-to-r from-amber-500 to-amber-600 rounded-lg sm:rounded-xl shadow-sm -z-10"
                   />
                 )}
                 {page.title}
@@ -80,7 +79,7 @@ export default function App() {
         </nav>
 
         {/* Companion Avatar & Sound Button (跨页保留与平移动画) */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {/* Shared Companion Avatar (跨页保留展示) */}
           <motion.div
             layoutId="cross-page-companion-badge"
@@ -88,7 +87,7 @@ export default function App() {
               duration: 2,
               ease: [0.42, 0, 0.58, 1], // 慢快慢
             }}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white shadow-xs border border-amber-200 p-1 flex items-center justify-center shrink-0 overflow-hidden"
+            className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white shadow-xs border border-amber-200 p-0.5 sm:p-1 flex items-center justify-center shrink-0 overflow-hidden"
           >
             <img
               src={PAGES[currentPage].icon}
@@ -101,7 +100,7 @@ export default function App() {
           {/* Sound Toggle Button */}
           <button
             onClick={handleToggleSound}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/80 hover:bg-white text-amber-900 border border-amber-200 shadow-xs flex items-center justify-center text-lg transition-transform active:scale-95 shrink-0"
+            className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white/80 hover:bg-white text-amber-900 border border-amber-200 shadow-xs flex items-center justify-center text-base sm:text-lg transition-transform active:scale-95 shrink-0"
           >
             {soundOn ? '🔔' : '🔇'}
           </button>
@@ -109,7 +108,7 @@ export default function App() {
       </header>
 
       {/* Main Page Area with 2s fade in / fade out transition */}
-      <main className="w-full flex-1 flex flex-col justify-center items-center py-2 sm:py-4">
+      <main className="w-full flex-1 flex flex-col justify-center items-center py-1 sm:py-4">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentPage}
@@ -151,15 +150,15 @@ export default function App() {
       </main>
 
       {/* Bottom Page Indicator dots (Interactive Feedback) */}
-      <footer className="w-full max-w-6xl mx-auto flex items-center justify-center gap-2 pt-2">
+      <footer className="w-full max-w-6xl mx-auto flex items-center justify-center gap-1.5 sm:gap-2 pt-1 pb-safe">
         {PAGES.map((p) => (
           <button
             key={p.id}
             onClick={() => switchPage(p.id)}
             className={`transition-all duration-300 rounded-full ${
               currentPage === p.id
-                ? 'w-7 h-2.5 bg-amber-500'
-                : 'w-2.5 h-2.5 bg-amber-200 hover:bg-amber-300'
+                ? 'w-6 h-2 sm:w-7 sm:h-2.5 bg-amber-500'
+                : 'w-2 h-2 sm:w-2.5 sm:h-2.5 bg-amber-200 hover:bg-amber-300'
             }`}
           />
         ))}

@@ -156,10 +156,10 @@ export default function DivisionQuiz({ onPrevPage, onNextPage }) {
   };
 
   return (
-    <div className="w-full flex flex-col gap-5 max-w-5xl mx-auto">
-      {/* Top Filter & Mode Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white/90 backdrop-blur-md p-3.5 rounded-2xl shadow-sm border border-emerald-100">
-        <div className="flex items-center gap-1.5">
+    <div className="w-full flex flex-col gap-3 sm:gap-5 max-w-5xl mx-auto px-1 sm:px-0">
+      {/* Top Filter & Mode Bar - Mobile Responsive */}
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur-md p-2.5 sm:p-3.5 rounded-2xl shadow-xs border border-emerald-100">
+        <div className="flex items-center gap-1 sm:gap-1.5">
           {[
             { key: 'all', label: '全部' },
             { key: '1-3', label: '1-3' },
@@ -172,9 +172,9 @@ export default function DivisionQuiz({ onPrevPage, onNextPage }) {
                 playClickSound();
                 setRangeFilter(item.key);
               }}
-              className={`px-3.5 py-1.5 rounded-xl font-bold text-sm transition-all duration-200 ${
+              className={`px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 min-h-[32px] sm:min-h-[36px] flex items-center justify-center ${
                 rangeFilter === item.key
-                  ? 'bg-emerald-500 text-white shadow-md shadow-emerald-200 scale-105'
+                  ? 'bg-emerald-500 text-white shadow-xs scale-105'
                   : 'bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
               }`}
             >
@@ -184,19 +184,19 @@ export default function DivisionQuiz({ onPrevPage, onNextPage }) {
         </div>
 
         {/* Input Mode & Reset */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             onClick={() => {
               playClickSound();
               setInputMode(inputMode === 'choice' ? 'keypad' : 'choice');
             }}
-            className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 transition-colors"
+            className="px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 transition-colors min-h-[32px] flex items-center justify-center"
           >
             {inputMode === 'choice' ? '填空' : '选择'}
           </button>
           <button
             onClick={handleResetQuiz}
-            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
+            className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors min-h-[32px] flex items-center justify-center"
           >
             重置
           </button>
@@ -204,9 +204,9 @@ export default function DivisionQuiz({ onPrevPage, onNextPage }) {
       </div>
 
       {/* Main Quiz Area */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left Character (奇思: boy-2.png) */}
-        <div className="hidden lg:flex lg:col-span-2 flex-col items-center justify-center p-4 bg-white/80 rounded-3xl border border-emerald-100 shadow-sm">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 items-stretch">
+        {/* Left Character (奇思 - Desktop) */}
+        <div className="hidden lg:flex lg:col-span-2 flex-col items-center justify-center p-4 bg-white/80 rounded-3xl border border-emerald-100 shadow-xs">
           <motion.div
             animate={
               characterAction === 'happy'
@@ -232,45 +232,85 @@ export default function DivisionQuiz({ onPrevPage, onNextPage }) {
         </div>
 
         {/* Center Card (Questions & Interaction) */}
-        <div className="lg:col-span-8 flex flex-col gap-4 bg-white/95 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-md border border-emerald-100">
-          {/* Status Indicators */}
-          <div className="flex items-center justify-between pb-3 border-b border-emerald-100 text-sm font-bold text-emerald-900">
-            <div className="flex items-center gap-3">
-              <span className="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-xl">
+        <div className="lg:col-span-8 flex flex-col gap-3 sm:gap-4 bg-white/95 backdrop-blur-md p-4 sm:p-8 rounded-2xl sm:rounded-3xl shadow-sm border border-emerald-100">
+          {/* Status Indicators & Mobile Mascots */}
+          <div className="flex items-center justify-between pb-2 sm:pb-3 border-b border-emerald-100 text-xs sm:text-sm font-bold text-emerald-900">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-lg sm:rounded-xl">
                 #{questionIndex + 1}
               </span>
-              <span className="px-3 py-1 bg-teal-100 text-teal-800 rounded-xl">
+              <span className="px-2.5 py-1 bg-teal-100 text-teal-800 rounded-lg sm:rounded-xl">
                 {score} / {questionIndex + (isAnswered ? 1 : 0)}
               </span>
+              {streak > 1 && (
+                <span className="px-2.5 py-1 bg-amber-100 text-amber-700 rounded-lg sm:rounded-xl">
+                  ★ {streak}
+                </span>
+              )}
             </div>
-            {streak > 1 && (
-              <span className="px-3 py-1 bg-amber-100 text-amber-700 rounded-xl">
-                ★ {streak}
-              </span>
-            )}
+
+            {/* Mobile Mascot Reactions */}
+            <div className="lg:hidden flex items-center gap-1.5">
+              <motion.div
+                animate={
+                  characterAction === 'happy'
+                    ? { y: [0, -12, 0] }
+                    : characterAction === 'wrong'
+                    ? { x: [-4, 4, 0] }
+                    : {}
+                }
+                transition={{ duration: 0.4 }}
+                className="w-9 h-9 flex items-center justify-center"
+              >
+                <img
+                  src={ASSETS.BOY_2}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="max-h-full object-contain"
+                />
+              </motion.div>
+              <motion.div
+                animate={
+                  characterAction === 'happy'
+                    ? { y: [0, -12, 0] }
+                    : characterAction === 'wrong'
+                    ? { x: [-4, 4, 0] }
+                    : {}
+                }
+                transition={{ duration: 0.4, delay: 0.05 }}
+                className="w-9 h-9 flex items-center justify-center"
+              >
+                <img
+                  src={ASSETS.GIRL_2}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="max-h-full object-contain"
+                />
+              </motion.div>
+            </div>
           </div>
 
           {/* Question Expression */}
-          <div className="py-6 flex flex-col items-center justify-center">
+          <div className="py-4 sm:py-6 flex flex-col items-center justify-center">
             <motion.div
               key={currentQ.displayStr}
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-wider text-slate-800 font-mono"
+              className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-wider text-slate-800 font-mono text-center"
             >
               {currentQ.displayStr}
             </motion.div>
           </div>
 
           {/* Feedback Display */}
-          <div className="min-h-12 flex items-center justify-center">
+          <div className="min-h-11 sm:min-h-12 flex items-center justify-center">
             <AnimatePresence mode="wait">
               {isAnswered && (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
-                  className={`px-5 py-2.5 rounded-2xl font-extrabold text-base sm:text-lg flex flex-wrap items-center justify-center gap-2.5 shadow-sm ${
+                  className={`px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-xl sm:rounded-2xl font-extrabold text-sm sm:text-lg flex flex-wrap items-center justify-center gap-2 shadow-xs ${
                     isCorrect
                       ? 'bg-emerald-500 text-white'
                       : 'bg-rose-500 text-white'
@@ -282,12 +322,12 @@ export default function DivisionQuiz({ onPrevPage, onNextPage }) {
                       playClickSound();
                       speakChantWithClearOnset(currentQ.chant);
                     }}
-                    className="px-3 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-sm sm:text-base transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+                    className="px-2.5 py-0.5 rounded-lg bg-white/20 hover:bg-white/30 text-white font-bold text-xs sm:text-base transition-colors flex items-center gap-1 cursor-pointer shadow-xs min-h-[30px]"
                   >
                     <span>🗣️</span>
                     <span>{currentQ.chant}</span>
                   </button>
-                  <span className="font-mono text-sm sm:text-base opacity-95">
+                  <span className="font-mono text-xs sm:text-base opacity-95">
                     ({currentQ.dividend} ÷ {currentQ.divisor} = {currentQ.quotient})
                   </span>
                 </motion.div>
@@ -297,7 +337,7 @@ export default function DivisionQuiz({ onPrevPage, onNextPage }) {
 
           {/* Interaction Area: Multiple Choice OR Numeric Keypad */}
           {inputMode === 'choice' ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 mt-2">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 mt-1 sm:mt-2">
               {currentQ.choices.map((choice) => {
                 const isSelected = selectedAnswer === choice;
                 let btnStyle =
@@ -309,7 +349,7 @@ export default function DivisionQuiz({ onPrevPage, onNextPage }) {
                       'bg-emerald-500 text-white border-emerald-600 shadow-md scale-102';
                   } else if (isSelected && !isCorrect) {
                     btnStyle =
-                      'bg-rose-500 text-white border-rose-600 shadow-sm';
+                      'bg-rose-500 text-white border-rose-600 shadow-xs';
                   } else {
                     btnStyle = 'bg-slate-100 text-slate-400 border-slate-200';
                   }
@@ -323,7 +363,7 @@ export default function DivisionQuiz({ onPrevPage, onNextPage }) {
                       playClickSound();
                       handleAnswer(choice);
                     }}
-                    className={`py-4 sm:py-5 rounded-2xl text-2xl sm:text-3xl font-extrabold font-mono transition-all duration-200 border-2 flex items-center justify-center ${btnStyle}`}
+                    className={`py-3.5 sm:py-5 rounded-xl sm:rounded-2xl text-xl sm:text-3xl font-extrabold font-mono transition-all duration-200 border-2 flex items-center justify-center min-h-[52px] ${btnStyle}`}
                   >
                     {choice}
                   </button>
@@ -332,22 +372,22 @@ export default function DivisionQuiz({ onPrevPage, onNextPage }) {
             </div>
           ) : (
             /* Keypad Input Mode */
-            <div className="flex flex-col items-center gap-3">
+            <div className="flex flex-col items-center gap-2 sm:gap-3">
               {/* Input Value Box */}
-              <div className="w-48 h-14 bg-emerald-50/80 rounded-2xl border-2 border-emerald-300 flex items-center justify-center text-3xl font-extrabold text-slate-800 font-mono tracking-widest shadow-inner">
+              <div className="w-40 sm:w-48 h-12 sm:h-14 bg-emerald-50/80 rounded-xl sm:rounded-2xl border-2 border-emerald-300 flex items-center justify-center text-2xl sm:text-3xl font-extrabold text-slate-800 font-mono tracking-widest shadow-inner">
                 {keypadInput || (isAnswered ? selectedAnswer : '_')}
               </div>
 
               {/* Keypad Grid */}
-              <div className="grid grid-cols-3 gap-2 w-full max-w-xs">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2 w-full max-w-[280px] sm:max-w-xs">
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '提交'].map((key) => (
                   <button
                     key={key}
                     disabled={isAnswered && key === '提交'}
                     onClick={() => handleKeypadPress(key)}
-                    className={`py-3 rounded-xl font-extrabold text-xl font-mono transition-all ${
+                    className={`py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-extrabold text-lg sm:text-xl font-mono transition-all min-h-[44px] flex items-center justify-center ${
                       key === '提交'
-                        ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-md'
+                        ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm'
                         : key === '⌫'
                         ? 'bg-rose-100 hover:bg-rose-200 text-rose-800'
                         : 'bg-emerald-50 hover:bg-emerald-100 text-slate-800 border border-emerald-200'
@@ -363,13 +403,13 @@ export default function DivisionQuiz({ onPrevPage, onNextPage }) {
           {/* Action Button: 下一题 */}
           {isAnswered && (
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-3 flex justify-center"
+              className="mt-2 flex justify-center"
             >
               <button
                 onClick={handleNextQuestion}
-                className="px-8 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-lg shadow-md shadow-emerald-300 hover:scale-105 active:scale-95 transition-all"
+                className="px-7 py-2.5 sm:px-8 sm:py-3 rounded-xl sm:rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base sm:text-lg shadow-md shadow-emerald-300 hover:scale-105 active:scale-95 transition-all min-h-[46px]"
               >
                 下一题
               </button>
@@ -377,8 +417,8 @@ export default function DivisionQuiz({ onPrevPage, onNextPage }) {
           )}
         </div>
 
-        {/* Right Character (妙想: girl-2.png) */}
-        <div className="hidden lg:flex lg:col-span-2 flex-col items-center justify-center p-4 bg-white/80 rounded-3xl border border-emerald-100 shadow-sm">
+        {/* Right Character (妙想 - Desktop) */}
+        <div className="hidden lg:flex lg:col-span-2 flex-col items-center justify-center p-4 bg-white/80 rounded-3xl border border-emerald-100 shadow-xs">
           <motion.div
             animate={
               characterAction === 'happy'
@@ -405,16 +445,16 @@ export default function DivisionQuiz({ onPrevPage, onNextPage }) {
       </div>
 
       {/* Page Navigation Buttons */}
-      <div className="flex items-center justify-between pt-2">
+      <div className="flex items-center justify-between pt-1 sm:pt-2">
         <button
           onClick={onPrevPage}
-          className="px-6 py-2.5 rounded-2xl font-bold text-base bg-emerald-100 hover:bg-emerald-200 text-emerald-900 transition-colors"
+          className="px-5 py-2 sm:px-6 sm:py-2.5 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm bg-emerald-100 hover:bg-emerald-200 text-emerald-900 transition-colors min-h-[44px]"
         >
           上一页
         </button>
         <button
           onClick={onNextPage}
-          className="px-7 py-2.5 rounded-2xl font-bold text-base bg-emerald-500 hover:bg-emerald-600 text-white shadow-md shadow-emerald-300 hover:scale-105 active:scale-95 transition-all"
+          className="px-6 py-2 sm:px-7 sm:py-2.5 rounded-xl sm:rounded-2xl font-bold text-sm sm:text-base bg-emerald-500 hover:bg-emerald-600 text-white shadow-md shadow-emerald-300 hover:scale-105 active:scale-95 transition-all min-h-[44px]"
         >
           下一页
         </button>
