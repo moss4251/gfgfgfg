@@ -1,168 +1,187 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import MultiplicationTable from './components/MultiplicationTable';
-import MultiplicationQuiz from './components/MultiplicationQuiz';
-import DivisionQuiz from './components/DivisionQuiz';
-import ComprehensiveQuiz from './components/ComprehensiveQuiz';
-import { ASSETS } from './constants/assets';
-import { playTurnSound, toggleSound, isSoundEnabled, playClickSound } from './utils/sound';
-
-const PAGES = [
-  { id: 0, title: '九九乘法表', icon: ASSETS.OLD },
-  { id: 1, title: '乘法测试', icon: ASSETS.BOY_STAND },
-  { id: 2, title: '除法测试', icon: ASSETS.BOY_2 },
-  { id: 3, title: '综合测试', icon: ASSETS.GIRL_2 },
-];
+import Page1Intro from './components/Page1Intro';
+import Page2Explorer from './components/Page2Explorer';
+import Page3Table from './components/Page3Table';
+import Page4Practice from './components/Page4Practice';
+import PageQuestionIntro from './components/PageQuestionIntro';
+import Page5Deduce10 from './components/Page5Deduce10';
+import Page6Deduce11 from './components/Page6Deduce11';
+import PageSpinnerGame from './components/PageSpinnerGame';
+import { sound } from './utils/sound';
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState(0);
-  const [soundOn, setSoundOn] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = 8;
 
-  const switchPage = (targetIndex) => {
-    if (targetIndex === currentPage) return;
-    // Priority: turn.mp3 plays first without noticeable latency
-    playTurnSound();
-    setCurrentPage(targetIndex);
+  const goToPage = (page) => {
+    if (page === currentPage || page < 1 || page > totalPages) return;
+    // Play turn sound with priority, zero lag
+    sound.playTurn();
+    setCurrentPage(page);
   };
 
-  const handleNextPage = () => {
-    if (currentPage < PAGES.length - 1) {
-      switchPage(currentPage + 1);
+  const handlePrev = () => {
+    if (currentPage > 1) {
+      goToPage(currentPage - 1);
     }
   };
 
-  const handlePrevPage = () => {
-    if (currentPage > 0) {
-      switchPage(currentPage - 1);
+  const handleNext = () => {
+    if (currentPage < totalPages) {
+      goToPage(currentPage + 1);
     }
-  };
-
-  const handleToggleSound = () => {
-    playClickSound();
-    const updated = toggleSound();
-    setSoundOn(updated);
   };
 
   return (
-    <div className="min-h-screen min-h-[100dvh] w-full bg-gradient-to-b from-amber-50/70 via-orange-50/40 to-amber-100/50 flex flex-col justify-between p-2 sm:p-5 text-slate-800 antialiased selection:bg-amber-200">
-      {/* Top Bar with ONLY buttons and interactive controls - Mobile Optimized */}
-      <header className="w-full max-w-6xl mx-auto flex items-center justify-between gap-1.5 sm:gap-4 pb-1.5 sm:pb-2">
-        {/* Navigation Mode Buttons with horizontal scroll support on narrow phones */}
-        <nav className="flex items-center gap-1 sm:gap-2 p-1 sm:p-1.5 bg-white/85 backdrop-blur-md rounded-xl sm:rounded-2xl shadow-xs border border-amber-100 overflow-x-auto no-scrollbar max-w-[calc(100vw-90px)] sm:max-w-none">
-          {PAGES.map((page) => {
-            const isActive = currentPage === page.id;
-            return (
-              <button
-                key={page.id}
-                onClick={() => switchPage(page.id)}
-                className={`relative px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-colors duration-300 z-10 shrink-0 min-h-[36px] sm:min-h-[40px] flex items-center justify-center ${
-                  isActive
-                    ? 'text-white'
-                    : 'text-amber-900 hover:text-amber-700 hover:bg-amber-50/60'
-                }`}
-              >
-                {/* 跨页保留：平移与缓动慢快慢 (cubic-bezier 2s) */}
-                {isActive && (
-                  <motion.div
-                    layoutId="active-nav-indicator"
-                    transition={{
-                      duration: 2,
-                      ease: [0.42, 0, 0.58, 1], // 慢快慢
-                    }}
-                    className="absolute inset-0 bg-gradient-to-r from-amber-500 to-amber-600 rounded-lg sm:rounded-xl shadow-sm -z-10"
-                  />
-                )}
-                {page.title}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Companion Avatar & Sound Button (跨页保留与平移动画) */}
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-          {/* Shared Companion Avatar (跨页保留展示) */}
-          <motion.div
-            layoutId="cross-page-companion-badge"
-            transition={{
-              duration: 2,
-              ease: [0.42, 0, 0.58, 1], // 慢快慢
-            }}
-            className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white shadow-xs border border-amber-200 p-0.5 sm:p-1 flex items-center justify-center shrink-0 overflow-hidden"
-          >
-            <img
-              src={PAGES[currentPage].icon}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-contain"
-            />
-          </motion.div>
-
-          {/* Sound Toggle Button */}
-          <button
-            onClick={handleToggleSound}
-            className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white/80 hover:bg-white text-amber-900 border border-amber-200 shadow-xs flex items-center justify-center text-base sm:text-lg transition-transform active:scale-95 shrink-0"
-          >
-            {soundOn ? '🔔' : '🔇'}
-          </button>
-        </div>
-      </header>
-
-      {/* Main Page Area with 2s fade in / fade out transition */}
-      <main className="w-full flex-1 flex flex-col justify-center items-center py-1 sm:py-4">
+    <div className="min-h-screen bg-slate-100/70 text-slate-800 flex flex-col justify-between p-2 md:p-6 select-none">
+      
+      {/* Main Page Content Area with 2s fade & shared element transitions */}
+      <main className="flex-1 flex items-center justify-center w-full relative overflow-hidden py-2">
         <AnimatePresence mode="wait">
-          <motion.div
-            key={currentPage}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{
-              duration: 2, // 2s时间遵循淡入淡出效果
-              ease: [0.42, 0, 0.58, 1], // 慢快慢
-            }}
-            className="w-full flex justify-center"
-          >
-            {currentPage === 0 && (
-              <MultiplicationTable
-                onPrevPage={handlePrevPage}
-                onNextPage={handleNextPage}
-              />
-            )}
-            {currentPage === 1 && (
-              <MultiplicationQuiz
-                onPrevPage={handlePrevPage}
-                onNextPage={handleNextPage}
-              />
-            )}
-            {currentPage === 2 && (
-              <DivisionQuiz
-                onPrevPage={handlePrevPage}
-                onNextPage={handleNextPage}
-              />
-            )}
-            {currentPage === 3 && (
-              <ComprehensiveQuiz
-                onPrevPage={handlePrevPage}
-                onGoHome={() => switchPage(0)}
-              />
-            )}
-          </motion.div>
+          {currentPage === 1 && (
+            <motion.div
+              key="page-1"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 2, ease: [0.4, 0, 0.2, 1] }}
+              className="w-full"
+            >
+              <Page1Intro />
+            </motion.div>
+          )}
+
+          {currentPage === 2 && (
+            <motion.div
+              key="page-2"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 2, ease: [0.4, 0, 0.2, 1] }}
+              className="w-full"
+            >
+              <Page2Explorer />
+            </motion.div>
+          )}
+
+          {currentPage === 3 && (
+            <motion.div
+              key="page-3"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 2, ease: [0.4, 0, 0.2, 1] }}
+              className="w-full"
+            >
+              <Page3Table />
+            </motion.div>
+          )}
+
+          {currentPage === 4 && (
+            <motion.div
+              key="page-4"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 2, ease: [0.4, 0, 0.2, 1] }}
+              className="w-full"
+            >
+              <Page4Practice />
+            </motion.div>
+          )}
+
+          {currentPage === 5 && (
+            <motion.div
+              key="page-5"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 2, ease: [0.4, 0, 0.2, 1] }}
+              className="w-full"
+            >
+              <PageQuestionIntro onGoToPage={goToPage} />
+            </motion.div>
+          )}
+
+          {currentPage === 6 && (
+            <motion.div
+              key="page-6"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 2, ease: [0.4, 0, 0.2, 1] }}
+              className="w-full"
+            >
+              <Page5Deduce10 />
+            </motion.div>
+          )}
+
+          {currentPage === 7 && (
+            <motion.div
+              key="page-7"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 2, ease: [0.4, 0, 0.2, 1] }}
+              className="w-full"
+            >
+              <Page6Deduce11 />
+            </motion.div>
+          )}
+
+          {currentPage === 8 && (
+            <motion.div
+              key="page-8"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 2, ease: [0.4, 0, 0.2, 1] }}
+              className="w-full"
+            >
+              <PageSpinnerGame />
+            </motion.div>
+          )}
         </AnimatePresence>
       </main>
 
-      {/* Bottom Page Indicator dots (Interactive Feedback) */}
-      <footer className="w-full max-w-6xl mx-auto flex items-center justify-center gap-1.5 sm:gap-2 pt-1 pb-safe">
-        {PAGES.map((p) => (
-          <button
-            key={p.id}
-            onClick={() => switchPage(p.id)}
-            className={`transition-all duration-300 rounded-full ${
-              currentPage === p.id
-                ? 'w-6 h-2 sm:w-7 sm:h-2.5 bg-amber-500'
-                : 'w-2 h-2 sm:w-2.5 sm:h-2.5 bg-amber-200 hover:bg-amber-300'
-            }`}
-          />
-        ))}
+      {/* Persistent Bottom Navigation Dock */}
+      <footer className="w-full max-w-2xl mx-auto py-2 px-4 flex items-center justify-between gap-2 bg-white rounded-2xl border border-slate-200 shadow-sm mt-2">
+        <button
+          onClick={handlePrev}
+          disabled={currentPage === 1}
+          className="px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 hover:bg-slate-200 disabled:opacity-30 disabled:hover:bg-slate-100 text-slate-700 border border-slate-300 transition-all active:scale-95 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+        >
+          上一页
+        </button>
+
+        <div className="flex items-center gap-1 md:gap-1.5 flex-wrap justify-center">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((p) => (
+            <button
+              key={p}
+              onClick={() => goToPage(p)}
+              className={`
+                w-8 h-8 md:w-9 md:h-9 rounded-xl font-bold text-sm transition-all active:scale-95 cursor-pointer
+                ${currentPage === p
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200'
+                }
+              `}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+
+        <button
+          onClick={handleNext}
+          disabled={currentPage === totalPages}
+          className="px-4 py-2 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-700 disabled:opacity-30 disabled:hover:bg-blue-600 text-white shadow-xs transition-all active:scale-95 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+        >
+          下一页
+        </button>
       </footer>
+
     </div>
   );
 }

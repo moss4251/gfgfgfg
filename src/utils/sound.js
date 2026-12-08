@@ -1,160 +1,175 @@
-// Sound manager for low-latency audio playback
-let audioCtx = null;
-let turnAudioBuffer = null;
-let fallbackAudio = null;
-let soundEnabled = true;
+// High-performance sound engine with zero-lag Web Audio API decoding for turn.mp3
 
-// Initialize audio immediately
-if (typeof window !== 'undefined') {
-  try {
-    fallbackAudio = new Audio('/assets/turn.mp3');
-    fallbackAudio.preload = 'auto';
-    fallbackAudio.load();
-  } catch (e) {}
+class SoundService {
+  constructor() {
+    this.audioCtx = null;
+    this.turnBuffer = null;
+    this.fallbackAudio = null;
+    this.initialized = false;
+    this.init();
+  }
 
-  const initAudio = () => {
-    if (!audioCtx) {
+  init() {
+    if (typeof window === 'undefined') return;
+
+    // Preload HTMLAudio as instant fallback
+    try {
+      this.fallbackAudio = new Audio('./assets/turn.mp3');
+      this.fallbackAudio.preload = 'auto';
+      this.fallbackAudio.load();
+    } catch (e) {
+      // ignore
+    }
+
+    // Auto unlock on first user gesture
+    const unlock = () => {
+      this.ensureAudioContext();
+      if (this.audioCtx && this.audioCtx.state === 'suspended') {
+        this.audioCtx.resume();
+      }
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('keydown', unlock, { passive: true });
+
+    // Pre-fetch Web Audio buffer
+    this.preloadWebAudio();
+  }
+
+  ensureAudioContext() {
+    if (!this.audioCtx && typeof window !== 'undefined') {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (AudioContextClass) {
-        audioCtx = new AudioContextClass();
-        fetch('/assets/turn.mp3')
-          .then((res) => res.arrayBuffer())
-          .then((data) => audioCtx.decodeAudioData(data))
-          .then((buffer) => {
-            turnAudioBuffer = buffer;
-          })
-          .catch(() => {});
+        this.audioCtx = new AudioContextClass();
       }
-    } else if (audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
     }
-  };
-
-  window.addEventListener('click', initAudio, { once: true });
-  window.addEventListener('touchstart', initAudio, { once: true });
-  window.addEventListener('keydown', initAudio, { once: true });
-}
-
-export function isSoundEnabled() {
-  return soundEnabled;
-}
-
-export function toggleSound() {
-  soundEnabled = !soundEnabled;
-  return soundEnabled;
-}
-
-// Priority playback for turn.mp3 without delay
-export function playTurnSound() {
-  if (!soundEnabled) return;
-
-  // Try Web Audio API first for zero-latency buffer playback
-  if (audioCtx && turnAudioBuffer) {
-    try {
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-      const source = audioCtx.createBufferSource();
-      source.buffer = turnAudioBuffer;
-      const gainNode = audioCtx.createGain();
-      gainNode.gain.value = 0.85;
-      source.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
-      source.start(0);
-      return;
-    } catch (e) {}
+    return this.audioCtx;
   }
 
-  // Fallback to HTMLAudioElement
-  if (fallbackAudio) {
+  async preloadWebAudio() {
     try {
-      fallbackAudio.currentTime = 0;
-      fallbackAudio.play().catch(() => {});
-    } catch (e) {}
-  }
-}
-
-// Low-latency procedural tactile sound for button clicks
-export function playClickSound() {
-  if (!soundEnabled) return;
-  try {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!audioCtx && AudioContextClass) {
-      audioCtx = new AudioContextClass();
-    }
-    if (audioCtx) {
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+      const ctx = this.ensureAudioContext();
+      const res = await fetch('./assets/turn.mp3');
+      const arrayBuffer = await res.arrayBuffer();
+      if (ctx) {
+        this.turnBuffer = await ctx.decodeAudioData(arrayBuffer);
       }
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+    } catch (err) {
+      // Fallback stays active
+    }
+  }
+
+  playTurn() {
+    // 1. Web Audio API takes top priority for zero latency
+    if (this.audioCtx && this.turnBuffer) {
+      try {
+        if (this.audioCtx.state === 'suspended') {
+          this.audioCtx.resume();
+        }
+        const source = this.audioCtx.createBufferSource();
+        source.buffer = this.turnBuffer;
+        source.connect(this.audioCtx.destination);
+        source.start(0);
+        return;
+      } catch (e) {
+        // Fallback below
+      }
+    }
+
+    // 2. Fallback to HTML5 audio
+    try {
+      if (this.fallbackAudio) {
+        this.fallbackAudio.currentTime = 0;
+        const playPromise = this.fallbackAudio.play();
+        if (playPromise) {
+          playPromise.catch(() => {});
+        }
+      }
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  // Play a soft positive chime on correct interactions
+  playChime() {
+    try {
+      const ctx = this.ensureAudioContext();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume();
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(600, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.04);
-      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+      osc.frequency.setValueAtTime(523.25, now); // C5
+      osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.1); // E5
+      osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.2); // G5
+
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.04);
-    }
-  } catch (e) {}
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.4);
+    } catch (e) {}
+  }
+
+  // Soft mechanical wheel tick
+  playTick() {
+    try {
+      const ctx = this.ensureAudioContext();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume();
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.exponentialRampToValueAtTime(320, now + 0.03);
+
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.04);
+    } catch (e) {}
+  }
+
+  // Gentle low buzz for retry feedback
+  playWrong() {
+    try {
+      const ctx = this.ensureAudioContext();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume();
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.linearRampToValueAtTime(175, now + 0.18);
+
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.24);
+    } catch (e) {}
+  }
 }
 
-// Feedback sound for correct answer
-export function playCorrectSound() {
-  if (!soundEnabled) return;
-  try {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!audioCtx && AudioContextClass) {
-      audioCtx = new AudioContextClass();
-    }
-    if (audioCtx) {
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-      const now = audioCtx.currentTime;
-      [523.25, 659.25, 783.99].forEach((freq, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-        gain.gain.setValueAtTime(0.12, now + idx * 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.2);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now + idx * 0.08);
-        osc.stop(now + idx * 0.08 + 0.22);
-      });
-    }
-  } catch (e) {}
-}
-
-// Feedback sound for wrong answer
-export function playWrongSound() {
-  if (!soundEnabled) return;
-  try {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!audioCtx && AudioContextClass) {
-      audioCtx = new AudioContextClass();
-    }
-    if (audioCtx) {
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-      const now = audioCtx.currentTime;
-      [330, 260].forEach((freq, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
-        gain.gain.setValueAtTime(0.08, now + idx * 0.12);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.18);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now + idx * 0.12);
-        osc.stop(now + idx * 0.12 + 0.2);
-      });
-    }
-  } catch (e) {}
-}
+export const sound = new SoundService();
