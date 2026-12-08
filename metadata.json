@@ -1,0 +1,8 @@
+{
+  "name": "九九乘除法口诀",
+  "description": "学生辅助复习九九乘法口诀表与除法测试应用",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
